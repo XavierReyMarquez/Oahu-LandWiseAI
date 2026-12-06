@@ -53,3 +53,5 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid 
 #zone-details .zone-result { margin: 5px 0; font-weight: 700; line-height: 1.4; }
 #zone-details .source-note { margin: 7px 0; }
 #zone-details .link { display: inline-block; font-size: 0.86rem; margin-bottom: 7px; }
+.risk-entry-link {display:block;text-align:center;margin-top:14px;padding:12px 14px;border-radius:7px;background:#0e6844;color:white;text-decoration:none;font-weight:700}
+.risk-entry-link:hover {background:#085236}

@@ -97,6 +97,11 @@ function selectParcel(feature) {
     a.textContent = 'View official parcel data source';
     details.appendChild(a);
   }
+  const assessmentLink = document.createElement('a');
+  assessmentLink.className = 'risk-entry-link';
+  assessmentLink.href = `/properties/${encodeURIComponent(selectedId)}/assessment`;
+  assessmentLink.textContent = 'Run Flood Risk Assessment →';
+  details.appendChild(assessmentLink);
   renderList();
   loadZoneInfo(selectedId);
 }

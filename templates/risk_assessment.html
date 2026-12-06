@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Risk Assessment | LandWise AI</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/properties.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/risk_assessment.css') }}">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+  <script src="{{ url_for('static', filename='js/risk_assessment.js') }}" defer></script>
+</head>
+<body data-property-id="{{ property_id }}"
+      data-properties-url="{{ url_for('api_properties') }}"
+      data-run-url="{{ url_for('api_property_assess_run', property_id=property_id) }}"
+      data-latest-url="{{ url_for('api_property_assess_latest', property_id=property_id) }}"
+      data-csrf-token="{{ risk_csrf_token }}">
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('dashboard') }}">LandWise AI</a>
+    <nav class="topnav" aria-label="Main navigation">
+      <a href="{{ url_for('dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('properties') }}">Property Explorer</a>
+      <span aria-current="page">Risk Assessment</span>
+      <form action="{{ url_for('logout') }}" method="post"><button class="logout" type="submit">Log out</button></form>
+    </nav>
+  </header>
+  <main class="page">
+    <div class="assessment-heading">
+      <div>
+        <a class="backlink" href="{{ url_for('properties') }}">← Back to Property Explorer</a>
+        <h1>Flood Risk Assessment</h1>
+        <p>Parcel: <strong>{{ property_name }}</strong> — TMK {{ tmk }}</p>
+      </div>
+      <div class="action-buttons">
+        <button id="run-button" class="run-button" type="button">Run assessment</button>
+        <button id="print-button" type="button" class="print-button" disabled>Print report</button>
+      </div>
+    </div>
+    <p class="risk-intro">This version measures <strong>FEMA-mapped Special Flood Hazard Area (SFHA) overlap</strong> only. It does not determine if a site is safe, buildable, or legally approved for development.</p>
+    <div class="risk-layout">
+      <section class="map-card" aria-label="Parcel and mapped flood overlap">
+        <div id="risk-map" role="region" aria-label="Map with parcel outline and the calculated special flood hazard overlap"></div>
+        <div class="map-key"><span class="legend-color"></span> Parcel boundary &nbsp; <span class="risk-legend" aria-hidden="true"></span> Calculated SFHA overlap</div>
+      </section>
+      <section class="risk-panel panel" aria-live="polite">
+        <h2>Assessment results</h2>
+        <p id="risk-message" class="note" role="status">Loading your most recent assessment…</p>
+        <div id="risk-results" hidden>
+          <div id="risk-status" class="status-line"></div>
+          <p class="metric-label">Mapped SFHA overlap</p>
+          <p id="risk-percent" class="risk-percent">—</p>
+          <div class="metrics-grid">
+            <div><span>Intersecting area</span><strong id="risk-area">—</strong></div>
+            <div><span>Parcel GIS area</span><strong id="parcel-area">—</strong></div>
+            <div><span>Assessment</span><strong id="assessment-number">—</strong></div>
+            <div><span>Completed</span><strong id="assessment-date">—</strong></div>
+          </div>
+          <h3>Intersecting flood zones</h3>
+          <div id="risk-zones"></div>
+          <h3>Screening findings</h3>
+          <div id="risk-findings"></div>
+          <h3>Data sources &amp; limitations</h3>
+          <div id="risk-sources"></div>
+        </div>
+      </section>
+    </div>
+    <p class="disclaimer">Educational preliminary screening, not an official FEMA flood determination, licensed land survey, engineering report, legal zoning decision, or development recommendation. Source: FEMA Oʻahu DFIRM via Hawaiʻi State GIS.</p>
+  </main>
+</body>
+</html>

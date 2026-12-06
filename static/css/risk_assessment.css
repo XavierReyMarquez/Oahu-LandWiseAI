@@ -1,0 +1,34 @@
+.assessment-heading {display:flex;justify-content:space-between;gap:24px;align-items:center;margin-bottom:15px}
+.assessment-heading h1 {margin:8px 0 5px}
+.assessment-heading p {margin:0;color:#536859}
+.backlink {color:#0b6241;text-decoration:none;font-weight:600;font-size:.93rem}
+.action-buttons {display:flex;gap:9px;flex-wrap:wrap}
+.run-button,.print-button {border-radius:8px;padding:12px 19px;font-weight:700;font-size:.95rem;cursor:pointer}
+.run-button {border:1px solid #146342;background:#0b6040;color:white}
+.run-button:hover {background:#074d32}
+.run-button:disabled {cursor:wait;opacity:.6}
+.print-button {background:white;border:1px solid #8aa998;color:#14583d}
+.print-button:disabled {opacity:.5;cursor:not-allowed}
+.risk-intro {background:#eaf1e9;border-left:4px solid #4e8a67;padding:12px 15px;border-radius:6px;line-height:1.55}
+.risk-layout {display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);gap:18px;align-items:start}
+#risk-map {height:580px;width:100%;min-height:380px}
+.risk-panel h2 {margin-top:0;color:#064d35}
+.risk-panel h3 {color:#165c42;border-bottom:1px solid #e2eee7;padding-bottom:7px;font-size:1rem;margin:24px 0 11px}
+.risk-percent {font-size:2.8rem;font-weight:800;color:#195d41;margin:5px 0 22px}
+.metric-label {font-size:.87rem;color:#586d61;margin:20px 0 0}
+.status-line {font-weight:700;padding:8px 10px;border-radius:6px;background:#e5ecdf}
+.status-line.caution {color:#8d4c18;background:#fff1de}
+.status-line.unknown {color:#745130;background:#f6f0e4}
+.metrics-grid {display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.metrics-grid>div {background:#f3f8f4;border-radius:7px;padding:12px;min-width:0}
+.metrics-grid span {display:block;font-size:.78rem;color:#61746b;margin-bottom:5px}
+.metrics-grid strong {overflow-wrap:anywhere}
+.zone-record,.finding-record {margin-bottom:11px;padding:10px 11px;border:1px solid #deebe1;border-radius:7px;line-height:1.45;background:#fbfdfb}
+.finding-record strong {display:block;margin-bottom:4px}
+.finding-record p {margin:0;color:#415648}
+.notice-error {color:#963c20;background:#fff0e7;padding:9px;border-radius:6px}
+.risk-legend {display:inline-block;width:17px;height:12px;border:2px solid #9f3844;background:#e9a3af;margin-right:6px;vertical-align:middle}
+.source-line {font-size:.85rem;margin:6px 0;color:#4f6657;overflow-wrap:anywhere}
+.source-line a {color:#0b6241}
+@media(max-width:980px){.risk-layout{grid-template-columns:1fr}.assessment-heading{flex-wrap:wrap}#risk-map{height:430px}}
+@media print {.topbar,.action-buttons,.backlink {display:none!important}.risk-layout{display:block}#risk-map{height:310px!important}.risk-panel{margin-top:16px;box-shadow:none}.page{padding:0}}
