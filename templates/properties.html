@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Property Explorer | LandWise AI</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/properties.css') }}">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+  <script src="{{ url_for('static', filename='js/properties.js') }}" defer></script>
+</head>
+<body data-properties-url="{{ url_for('api_properties') }}">
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('dashboard') }}">LandWise AI</a>
+    <nav aria-label="Main navigation" class="topnav">
+      <a href="{{ url_for('dashboard') }}">Dashboard</a>
+      <span aria-current="page">Property Explorer</span>
+      <form action="{{ url_for('logout') }}" method="post"><button type="submit" class="logout">Log out</button></form>
+    </nav>
+  </header>
+
+  <main class="page">
+    <div class="heading">
+      <div>
+        <h1>Property Explorer</h1>
+        <p>Explore real GIS parcel boundaries from Oʻahu. Select a parcel to view its information.</p>
+      </div>
+      <span class="demo-pill">Public GIS data · not a survey</span>
+    </div>
+
+    <div class="workspace">
+      <section class="map-card" aria-label="Interactive parcel map">
+        <div id="map" role="region" aria-label="Interactive Oʻahu map with selectable real parcel polygons"></div>
+        <div class="map-key"><span class="legend-color" aria-hidden="true"></span> GIS parcel outline · Click a circle or a polygon to select</div>
+      </section>
+
+      <aside class="sidebar">
+        <div class="panel">
+          <label for="search">Find a parcel</label>
+          <input id="search" type="search" placeholder="Search location or TMK" autocomplete="off">
+          <div class="result-header"><strong>Oʻahu parcels</strong><span id="result-count">Loading…</span></div>
+          <div id="property-list" class="property-list" aria-live="polite"></div>
+        </div>
+        <div class="panel details" id="property-details" aria-live="polite">
+          <h2>Selected parcel</h2>
+          <p>Select a polygon on the map or a parcel from the list.</p>
+        </div>
+      </aside>
+    </div>
+    <p class="disclaimer">Source: State of Hawaiʻi GIS / Honolulu HOLIS. Parcel geometry is a visual reference only and may not match legal or survey boundaries. Zoning and flood hazards have <strong>not</strong> been assessed yet. This tool cannot approve development.</p>
+  </main>
+</body>
+</html>

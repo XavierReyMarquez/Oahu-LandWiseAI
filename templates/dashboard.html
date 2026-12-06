@@ -1,0 +1,50 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>LandWise AI - Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+<body>
+    <header class="topbar">
+    <a class="brand" href="{{ url_for('dashboard') }}">LandWise AI</a>
+    <nav aria-label="Main navigation" class="topnav">
+        <a href="{{ url_for('dashboard') }}"> <span aria-current="page">Dashboard</span></a>
+        <a href="{{ url_for('properties') }}">Property Explorer</a>
+        <form action="{{ url_for('logout') }}" method="post"><button type="submit" class="logout">Log out</button></form>
+    </nav>
+    </header>
+
+    <main class="page">
+        <div class="heading">
+            <h1>Welcome, {{ username }}!</h1>
+            <p>Land Development Analysis Dashboard</p>
+        </div>
+
+        <div class="cards">
+            <div class="card">
+                <h3>Properties</h3>
+                <p>0 properties available</p>
+            </div>
+
+            <div class="card">
+                <h3>Assessments</h3>
+                <p>0 completed assessments</p>
+            </div>
+
+            <div class="card">
+                <h3>AI Reports</h3>
+                <p>0 generated reports</p>
+            </div>
+        </div>
+        
+        <div class="workspace">
+            <div class="heading">
+                <h2>Property Explorer</h2>
+                <a href="{{ url_for('properties') }}">Open Property Explorer</a>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
