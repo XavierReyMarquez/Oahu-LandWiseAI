@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/properties.css') }}">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+  <script src="https://unpkg.com/esri-leaflet@3.0.19/dist/esri-leaflet.js" defer></script>
   <script src="{{ url_for('static', filename='js/properties.js') }}" defer></script>
 </head>
 <body data-properties-url="{{ url_for('api_properties') }}">
@@ -23,7 +24,7 @@
     <div class="heading">
       <div>
         <h1>Property Explorer</h1>
-        <p>Explore real GIS parcel boundaries from Oʻahu. Select a parcel to view its information.</p>
+        <p>Explore real Oʻahu parcels, toggle zoning and flood-zone overlays, and check the mapped classification at a point inside a parcel.</p>
       </div>
       <span class="demo-pill">Public GIS data · not a survey</span>
     </div>
@@ -31,7 +32,7 @@
     <div class="workspace">
       <section class="map-card" aria-label="Interactive parcel map">
         <div id="map" role="region" aria-label="Interactive Oʻahu map with selectable real parcel polygons"></div>
-        <div class="map-key"><span class="legend-color" aria-hidden="true"></span> GIS parcel outline · Click a circle or a polygon to select</div>
+        <div class="map-key"><span class="legend-color" aria-hidden="true"></span> Green: parcel boundary · Use the layer selector on the map to show zoning or FEMA flood zones. <span id="overlay-status" role="status"></span></div>
       </section>
 
       <aside class="sidebar">
@@ -45,9 +46,13 @@
           <h2>Selected parcel</h2>
           <p>Select a polygon on the map or a parcel from the list.</p>
         </div>
+        <div class="panel details" id="zone-details" aria-live="polite">
+          <h2>Zoning &amp; FEMA flood-zone lookup</h2>
+          <p>Select a parcel to view the classification at one interior point. Run the zone import script first to cache results.</p>
+        </div>
       </aside>
     </div>
-    <p class="disclaimer">Source: State of Hawaiʻi GIS / Honolulu HOLIS. Parcel geometry is a visual reference only and may not match legal or survey boundaries. Zoning and flood hazards have <strong>not</strong> been assessed yet. This tool cannot approve development.</p>
+    <p class="disclaimer">Source: State of Hawaiʻi GIS / Honolulu HOLIS. Parcel geometry is a visual reference only and may not match legal or survey boundaries. Zoning map source: Hawaiʻi State GIS (September 2023 snapshot); flood map source: Oʻahu DFIRM (October 2026 snapshot). A point lookup is <strong>not</strong> a whole-parcel flood overlap assessment. No legal or development suitability determination is provided.</p>
   </main>
 </body>
 </html>

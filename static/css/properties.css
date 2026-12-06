@@ -45,3 +45,11 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid 
 .details dd { overflow-wrap: anywhere; }
 .link { color: #0c6040; }
 .source-note { font-size: 0.83rem; line-height: 1.45; color: #65786c; }
+.leaflet-control-layers { font: 0.83rem Arial, sans-serif; max-width: 245px; }
+.leaflet-control-layers label { margin: 5px 0; display: block; }
+#overlay-status { color: #8d3525; font-weight: 600; }
+#zone-details h3 { font-size: 0.96rem; margin: 15px 0 5px; color: #164d38; }
+#zone-details h3:first-of-type { margin-top: 5px; }
+#zone-details .zone-result { margin: 5px 0; font-weight: 700; line-height: 1.4; }
+#zone-details .source-note { margin: 7px 0; }
+#zone-details .link { display: inline-block; font-size: 0.86rem; margin-bottom: 7px; }

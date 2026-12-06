@@ -1,11 +1,13 @@
 import os
 import json
+import sqlite3
 from pathlib import Path
 from dotenv import load_dotenv
 from flask import jsonify
 from flask import Flask, render_template, request, redirect, url_for, session
 from parcel_store import get_parcel_feature_collection 
 from werkzeug.security import generate_password_hash, check_password_hash
+from gis_zones import read_property_zones
 
 load_dotenv()
 
@@ -76,6 +78,18 @@ def api_properties():
         return jsonify(get_parcel_feature_collection(app.root_path))
     except (FileNotFoundError, ValueError) as exc:
         return jsonify({"error": str(exc)}), 503
+
+@app.route('/api/properties/<int:property_id>/zones')
+def api_property_zones(property_id):
+    if 'username' not in session:
+        return jsonify({'error': 'Login required'}), 401
+    try:
+        result = read_property_zones(app.root_path, property_id)
+    except (FileNotFoundError, ValueError, sqlite3.Error) as exc:
+        return jsonify({'error': str(exc)}), 503
+    if result is None:
+        return jsonify({'error': 'Property not found'}), 404
+    return jsonify(result)
 
 if __name__ == "__main__":
     app.run(debug=True)
