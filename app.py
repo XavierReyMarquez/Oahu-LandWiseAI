@@ -7,14 +7,20 @@ from pathlib import Path
 from dotenv import load_dotenv
 from flask import jsonify
 from flask import abort, jsonify
+from flask import abort, jsonify, request, session, redirect, url_for, render_template
 from flask import Flask, render_template, request, redirect, url_for, session
 from parcel_store import get_parcel_feature_collection 
 from werkzeug.security import generate_password_hash, check_password_hash
 from gis_zones import read_property_zones
 from risk_engine import load_property, assess_property, get_assessment
+from ai_engine import (
+    AIConfigurationError, AIResultError,
+    latest_context_and_report, generate_for_property,
+)
 
 
 load_dotenv()
+
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = os.environ["SECRET_KEY"]
@@ -141,6 +147,73 @@ def api_property_assess_latest(property_id):
     if result is None:
         return jsonify({'error': 'No saved assessment yet'}), 404
     return jsonify(result)
+
+@app.route('/properties/<int:property_id>/ai')
+def ai_analysis_page(property_id):
+    if 'username' not in session:
+        return redirect(url_for('login'))
+    # No need for a fresh assessment; the page reports when one is missing.
+    from risk_engine import load_property
+    try:
+        parcel = load_property(app.root_path, property_id)
+    except (FileNotFoundError, ValueError, sqlite3.Error):
+        abort(503)
+    if parcel is None:
+        abort(404)
+    if '_ai_csrf' not in session:
+        session['_ai_csrf'] = secrets.token_urlsafe(32)
+    metadata, _ = parcel
+    return render_template('ai_analysis.html',
+        property_id=property_id, property_name=metadata['display_name'],
+        tmk=metadata['tmk'], ai_csrf_token=session['_ai_csrf'])
+
+
+@app.route('/api/properties/<int:property_id>/ai/latest')
+def api_property_ai_latest(property_id):
+    if 'username' not in session:
+        return jsonify({'error': 'Login required'}), 401
+    try:
+        context, report = latest_context_and_report(app.root_path, property_id)
+    except (FileNotFoundError, sqlite3.Error, ValueError):
+        app.logger.exception('Could not read AI context')
+        return jsonify({'error': 'Unable to load assessment data.'}), 503
+    if context is None:
+        return jsonify({'error': 'Run a flood risk assessment first.'}), 404
+    return jsonify({'assessment': context, 'report': report})
+
+
+@app.route('/api/properties/<int:property_id>/ai/generate', methods=['POST'])
+def api_property_ai_generate(property_id):
+    if 'username' not in session:
+        return jsonify({'error': 'Login required'}), 401
+    expected = session.get('_ai_csrf', '')
+    supplied = request.headers.get('X-CSRF-Token', '')
+    if not expected or not hmac.compare_digest(expected, supplied):
+        return jsonify({'error': 'Invalid form token. Refresh the page.'}), 403
+    request_data = request.get_json(silent=True) or {}
+    assessment_id = request_data.get('assessment_id')
+    if not isinstance(assessment_id, int) or isinstance(assessment_id, bool) or assessment_id < 1:
+        return jsonify({'error': 'Invalid assessment ID. Refresh the page.'}), 400
+    try:
+        report = generate_for_property(app.root_path, property_id, assessment_id)
+    except ValueError as exc:
+        return jsonify({'error': str(exc)}), 409
+    except AIConfigurationError as exc:
+        return jsonify({'error': str(exc)}), 503
+    except AIResultError as exc:
+        return jsonify({'error': str(exc)}), 502
+    except (FileNotFoundError, sqlite3.Error):
+        app.logger.exception('Could not persist AI report')
+        return jsonify({'error': 'Database error; existing assessment was not changed.'}), 503
+    except Exception as exc:
+        # API errors are deliberately sanitized so credentials/request details are not shown.
+        # Only network / model provider errors are caught here, not application bugs.
+        from openai import OpenAIError
+        if isinstance(exc, OpenAIError):
+            app.logger.warning('OpenAI API request failed: %s', type(exc).__name__)
+            return jsonify({'error': 'AI service unavailable or account/model access issue. Check your API key, billing and connection.'}), 502
+        raise
+    return jsonify({'report': report})
 
 if __name__ == "__main__":
     app.run(debug=True)

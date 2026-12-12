@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Analysis | LandWise AI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/properties.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/ai_analysis.css') }}">
+  <script src="{{ url_for('static', filename='js/ai_analysis.js') }}" defer></script>
+</head>
+<body data-property-id="{{ property_id }}"
+      data-latest-url="{{ url_for('api_property_ai_latest', property_id=property_id) }}"
+      data-generate-url="{{ url_for('api_property_ai_generate', property_id=property_id) }}"
+      data-csrf-token="{{ ai_csrf_token }}">
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('dashboard') }}">⛰ LandWise AI</a>
+    <nav class="topnav" aria-label="Main navigation">
+      <a href="{{ url_for('dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('properties') }}">Property Explorer</a>
+      <a href="{{ url_for('risk_assessment_page', property_id=property_id) }}">Risk Assessment</a>
+      <span aria-current="page">AI Analysis</span>
+      <form action="{{ url_for('logout') }}" method="post"><button type="submit" class="logout">Log out</button></form>
+    </nav>
+  </header>
+
+  <main class="page">
+    <div class="ai-heading">
+      <div>
+        <a class="backlink" href="{{ url_for('risk_assessment_page', property_id=property_id) }}">← Back to Risk Assessment</a>
+        <h1>AI Property Analysis</h1>
+        <p><strong>{{ property_name }}</strong> · TMK {{ tmk }}</p>
+      </div>
+      <div class="ai-actions">
+        <button id="generate-button" class="primary-button" type="button" disabled>Generate AI explanation</button>
+        <button id="print-button" class="secondary-button" type="button" disabled>Print report</button>
+      </div>
+    </div>
+    <p class="intro-callout">The AI <strong>explains existing flood assessment results</strong>. It does not run geographic calculations, independently verify zoning, or approve a development project. Review all output before relying on it.</p>
+    <div id="ai-message" class="message" role="status" aria-live="polite">Loading the latest saved flood assessment…</div>
+    <div class="ai-layout">
+      <section class="panel fact-panel" aria-label="Saved assessment inputs">
+        <h2>Source assessment</h2>
+        <p class="subtle">These measurements come from the Risk Assessment Engine, not from the AI.</p>
+        <div id="facts" hidden>
+          <div class="status-label" id="fact-status">—</div>
+          <div class="fact-grid">
+            <div class="fact"><span>Mapped SFHA overlap</span><strong id="fact-overlap">—</strong></div>
+            <div class="fact"><span>Intersecting area</span><strong id="fact-area">—</strong></div>
+            <div class="fact"><span>Parcel GIS area</span><strong id="fact-parcel">—</strong></div>
+            <div class="fact"><span>Assessment ID</span><strong id="fact-id">—</strong></div>
+          </div>
+          <h3>Mapped flood zone breakdown</h3>
+          <ul id="fact-zones" class="fact-list"></ul>
+          <h3>Existing screening findings</h3>
+          <ul id="fact-findings" class="fact-list"></ul>
+          <h3>Data provenance</h3>
+          <p id="source-date" class="source-detail">—</p>
+          <a id="source-link" class="source-link" href="https://geodata.hawaii.gov/arcgis/rest/services/Hazards/MapServer/5" target="_blank" rel="noopener noreferrer">View source GIS layer</a>
+        </div>
+      </section>
+
+      <section class="panel report-panel" aria-label="AI explanation">
+        <div class="report-header">
+          <h2>AI-generated explanation</h2>
+          <span class="ai-pill">AI output · verify before use</span>
+        </div>
+        <p id="report-placeholder" class="subtle">Select <strong>Generate AI explanation</strong> after an assessment loads. If a previous report was saved for this assessment, it will appear here.</p>
+        <div id="report" hidden>
+          <p id="report-meta" class="report-meta"></p>
+          <h3>Summary</h3>
+          <p id="report-summary" class="summary-text"></p>
+          <h3>Potential concerns</h3>
+          <ul id="report-concerns" class="report-list"></ul>
+          <h3>Suggested next steps</h3>
+          <ol id="report-next-steps" class="report-list"></ol>
+          <h3>Limits of this explanation</h3>
+          <ul id="report-limitations" class="report-list"></ul>
+        </div>
+        <div class="evidence-note">
+          <strong>Sources and evidence</strong>
+          <p>AI input comes from the saved property assessment, its calculated flood-area measurements, and the government GIS source listed at left. <strong>Document retrieval (RAG) is not connected yet</strong>; this version does not claim to have reviewed zoning ordinances or external reference documents.</p>
+        </div>
+      </section>
+    </div>
+    <p class="disclaimer">Educational preliminary screening only. The AI output is not a legal, engineering, surveying, land-use, insurance, or investment recommendation. No mapped SFHA overlap does not prove that a property is flood-free.</p>
+  </main>
+</body>
+</html>

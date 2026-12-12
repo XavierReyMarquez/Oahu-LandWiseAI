@@ -34,6 +34,10 @@
       <div class="action-buttons">
         <button id="run-button" class="run-button" type="button">Run assessment</button>
         <button id="print-button" type="button" class="print-button" disabled>Print report</button>
+        <a href="{{ url_for('ai_analysis_page', property_id=property_id) }}"
+          class="run-button" style="text-decoration:none;display:inline-flex;align-items:center">
+          Explain with AI →
+        </a>
       </div>
     </div>
     <p class="risk-intro">This version measures <strong>FEMA-mapped Special Flood Hazard Area (SFHA) overlap</strong> only. It does not determine if a site is safe, buildable, or legally approved for development.</p>
