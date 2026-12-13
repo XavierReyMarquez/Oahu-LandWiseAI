@@ -1,50 +1,153 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>LandWise AI - Dashboard</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard | LandWise AI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
 </head>
 <body>
-    <header class="topbar">
+  <header class="topbar">
     <a class="brand" href="{{ url_for('dashboard') }}">LandWise AI</a>
-    <nav aria-label="Main navigation" class="topnav">
-        <a href="{{ url_for('dashboard') }}"> <span aria-current="page">Dashboard</span></a>
-        <a href="{{ url_for('properties') }}">Property Explorer</a>
-        <form action="{{ url_for('logout') }}" method="post"><button type="submit" class="logout">Log out</button></form>
+    <nav class="topnav" aria-label="Main navigation">
+      <span aria-current="page">Dashboard</span>
+      <a href="{{ url_for('properties') }}">Property Explorer</a>
+      <form action="{{ url_for('logout') }}" method="post">
+        <button class="logout" type="submit">Log out</button>
+      </form>
     </nav>
-    </header>
+  </header>
 
-    <main class="page">
-        <div class="heading">
-            <h1>Welcome, {{ username }}!</h1>
-            <p>Land Development Analysis Dashboard</p>
+  <main class="page">
+    <div class="page-heading">
+      <div>
+        <p class="eyebrow">Land development screening workspace</p>
+        <h1>Welcome, {{ username }}!</h1>
+        <p class="muted">Your property information, flood assessments, and saved AI reports.</p>
+      </div>
+      <a class="primary-link" href="{{ url_for('properties') }}">Explore properties</a>
+    </div>
+
+    {% if stats.notice %}
+      <div class="notice" role="alert">{{ stats.notice }}</div>
+    {% endif %}
+
+    <section class="overview" aria-label="Dashboard statistics">
+      <div class="stat-card">
+        <span class="stat-icon" aria-hidden="true">▱</span>
+        <div>
+          <p class="stat-label">Imported properties</p>
+          <strong class="stat-number">{{ stats.property_count }}</strong>
+          <p class="stat-help">Parcels saved in SQLite</p>
         </div>
-
-        <div class="cards">
-            <div class="card">
-                <h3>Properties</h3>
-                <p>0 properties available</p>
-            </div>
-
-            <div class="card">
-                <h3>Assessments</h3>
-                <p>0 completed assessments</p>
-            </div>
-
-            <div class="card">
-                <h3>AI Reports</h3>
-                <p>0 generated reports</p>
-            </div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon" aria-hidden="true">◫</span>
+        <div>
+          <p class="stat-label">Saved assessments</p>
+          <strong class="stat-number">{{ stats.assessment_count }}</strong>
+          <p class="stat-help">Assessment runs, including reruns</p>
         </div>
-        
-        <div class="workspace">
-            <div class="heading">
-                <h2>Property Explorer</h2>
-                <a href="{{ url_for('properties') }}">Open Property Explorer</a>
-            </div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon" aria-hidden="true">✦</span>
+        <div>
+          <p class="stat-label">AI reports</p>
+          <strong class="stat-number">{{ stats.report_count }}</strong>
+          <p class="stat-help">Successfully generated reports</p>
         </div>
-    </main>
+      </div>
+    </section>
+
+    <div class="content-grid">
+      <section class="panel" aria-labelledby="recent-properties-heading">
+        <div class="panel-heading">
+          <div>
+            <h2 id="recent-properties-heading">Recently imported properties</h2>
+            <p class="muted small">Browse parcels and select one for assessment.</p>
+          </div>
+          <a href="{{ url_for('properties') }}">View map</a>
+        </div>
+        {% if stats.recent_properties %}
+          <ul class="record-list">
+            {% for item in stats.recent_properties %}
+              <li>
+                <div>
+                  <strong>{{ item.display_name or ('Property ' ~ item.property_id) }}</strong>
+                  <span class="meta">TMK {{ item.tmk or 'Not available' }}</span>
+                  {% if item.area_m2 is not none %}
+                    <span class="meta">{{ '%.0f'|format(item.area_m2) }} m² mapped parcel area</span>
+                  {% endif %}
+                </div>
+                <a href="{{ url_for('risk_assessment_page', property_id=item.property_id) }}">Assessment →</a>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="empty">No properties imported yet. Use the parcel importer to add data.</p>
+        {% endif %}
+      </section>
+
+      <section class="panel" aria-labelledby="recent-assessments-heading">
+        <div class="panel-heading">
+          <div>
+            <h2 id="recent-assessments-heading">Recent risk assessments</h2>
+            <p class="muted small">Latest saved flood-screening results.</p>
+          </div>
+        </div>
+        {% if stats.recent_assessments %}
+          <ul class="record-list">
+            {% for item in stats.recent_assessments %}
+              <li>
+                <div>
+                  <strong>{{ item.display_name or ('Property ' ~ item.property_id) }}</strong>
+                  <span class="meta">
+                    Assessment #{{ item.assessment_id }} · {{ (item.created_at or '')[:10] }}
+                  </span>
+                  <span class="status{% if item.screening_status == 'Review Required' %} warning{% elif item.screening_status == 'Insufficient Data' %} unknown{% endif %}">
+                    {{ item.screening_status }}
+                    {% if item.flood_coverage_pct is not none %}
+                      · {{ '%.2f'|format(item.flood_coverage_pct) }}% mapped SFHA overlap
+                    {% endif %}
+                  </span>
+                </div>
+                <a href="{{ url_for('risk_assessment_page', property_id=item.property_id) }}">Open assessment
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="empty">No saved assessments yet. Select a property and run its risk assessment.</p>
+        {% endif %}
+      </section>
+
+      <section class="panel reports-panel" aria-labelledby="reports-heading">
+        <div class="panel-heading">
+          <div>
+            <h2 id="reports-heading">Recent AI reports</h2>
+            <p class="muted small">Saved AI explanations of real assessment results.</p>
+          </div>
+        </div>
+        {% if stats.recent_reports %}
+          <ul class="record-list report-list">
+            {% for item in stats.recent_reports %}
+              <li>
+                <div>
+                  <strong>{{ item.display_name or ('Property ' ~ item.property_id) }}</strong>
+                  <span class="meta">Report #{{ item.report_id }} · {{ (item.generated_at or '')[:10] }}</span>
+                  <p class="summary">{{ item.summary|truncate(190) }}</p>
+                </div>
+                <a href="{{ url_for('ai_analysis_page', property_id=item.property_id) }}">AI analysis</a>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="empty">No successful AI reports saved yet. Open an assessed property and choose Generate AI explanation.</p>
+        {% endif %}
+      </section>
+    </div>
+
+    <p class="disclaimer">Preliminary screening only. Mapped flood-zone overlap does not establish safety, development feasibility, or permit approval. AI output must be independently reviewed.</p>
+  </main>
 </body>
 </html>

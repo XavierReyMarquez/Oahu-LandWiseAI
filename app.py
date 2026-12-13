@@ -9,6 +9,7 @@ from flask import jsonify
 from flask import abort, jsonify
 from flask import abort, jsonify, request, session, redirect, url_for, render_template
 from flask import Flask, render_template, request, redirect, url_for, session
+from dashboard_stats import get_dashboard_stats
 from parcel_store import get_parcel_feature_collection 
 from werkzeug.security import generate_password_hash, check_password_hash
 from gis_zones import read_property_zones
@@ -57,14 +58,14 @@ def login():
     return render_template("login.html", error=error)
 
 
-@app.route("/dashboard")
+@app.route('/dashboard')
 def dashboard():
-    if "username" not in session:
-        return redirect(url_for("login"))
-
+    if 'username' not in session:
+        return redirect(url_for('login'))
     return render_template(
-        "dashboard.html",
-        username=session["username"]
+        'dashboard.html',
+        username=session['username'],
+        stats=get_dashboard_stats(app.root_path),
     )
 
 
